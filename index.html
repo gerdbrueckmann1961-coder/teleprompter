@@ -264,7 +264,7 @@ function showCount(){$("bCount").textContent=S.count?"Start in "+S.count+" s":"S
 $("bCount").onclick=function(){var L=[0,3,5,10,15,20,30],n=L[0];for(var i=0;i<L.length;i++)if(L[i]>S.count){n=L[i];break}S.count=n;save();var el=document.querySelector('[data-k="count"]');if(el)el.value=String(n);showCount()};
 $("bPlay").onclick=function(){setPlaying(!playing)};
 $("bTop").onclick=function(){pos=0;render();toast("Textanfang")};
-function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed,800)}
+function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed+" von 40",1000)}
 $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)};
 $("bSet").onclick=function(){$("settings").hidden=false};
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
