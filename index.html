@@ -14,7 +14,7 @@
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--creme:#FFFEFA;--sage:#C4D7B2;--gelb:#FEE198;--terra:#D76D54;--navy:#0E1950;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -54,6 +54,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #stage[data-top=center][data-edge=top] #txt{text-align:center}
 #stage[data-top=center][data-edge=top] #scroller{padding-left:calc(22px + var(--sl));padding-right:calc(22px + var(--sr))}
 #stage[data-top=center][data-edge=top] #tick{display:none}
+#stage[data-caps=upper] #txt{text-transform:uppercase;letter-spacing:.02em}
+#stage[data-caps=small] #txt{font-variant-caps:small-caps;letter-spacing:.02em}
+#stage.bold #scroller{font-weight:700}
 #tick{position:absolute;background:var(--terra);border-radius:3px;pointer-events:none}
 /* Kamera oben (oder unten) */
 #stage[data-edge=top] #prompt,#stage[data-edge=bottom] #prompt{left:0;right:0;top:0;height:calc(var(--pp) * 1dvh);background:linear-gradient(to bottom,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 72%,rgba(14,25,80,0) 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
@@ -167,6 +170,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <option value="top">Fest: oben</option><option value="left">Fest: links</option><option value="right">Fest: rechts</option><option value="bottom">Fest: unten</option>
     </select><small>Beim Drehen des Geräts wandern Punkt und Text mit zur Kamera.</small></label>
     <div class="row"><span>Punkt sitzt auf der falschen Seite?</span><button type="button" class="mini" id="bFlip">Seite tauschen</button><small>Gilt für die Haltung, in der Du das Gerät gerade hältst, und wird gemerkt. Schneller geht es mit einem Doppeltipp auf den roten Punkt. Test: Halte einen Finger auf die Kameralinse, dann wird das Bild dunkel.</small></div>
+    <label class="row"><span>Schreibweise</span><select data-k="caps"><option value="normal">normal</option><option value="upper">GROSSBUCHSTABEN</option><option value="small">Kapitälchen</option></select></label>
+    <label class="row"><span>Fette Schrift</span><input type="checkbox" data-k="bold"></label>
     <label class="row"><span>Text im Hochformat</span><select data-k="alignTop"><option value="center">zentriert unter der Kamera</option><option value="left">linksbündig</option></select></label>
     <label class="row"><span>Text zur Kamera ausrichten</span><input type="checkbox" data-k="alignCam"><small>Liegt die Kamera rechts, steht der Text rechtsbündig und damit näher am roten Punkt.</small></label>
     <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option></select><small>Lässt sich auch direkt im Aufnahmebild über „Start in … s“ umstellen.</small></label>
@@ -195,7 +200,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alignCam:true,alignTop:"center",auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alignCam:true,alignTop:"center",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -216,7 +221,7 @@ function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
   stage.dataset.edge=edge();S.dotOff=(S.offs&&S.offs[stage.dataset.edge])||0;
   stage.style.setProperty("--fs",S.size+"px");stage.style.setProperty("--pp",S.pp);stage.style.setProperty("--dim",S.dim/100);stage.style.setProperty("--off",S.dotOff+"px");
-  $("dot").hidden=!S.dot;stage.classList.toggle("ac",!!S.alignCam);stage.dataset.top=S.alignTop;showCount();
+  $("dot").hidden=!S.dot;stage.classList.toggle("ac",!!S.alignCam);stage.dataset.top=S.alignTop;stage.dataset.caps=S.caps;stage.classList.toggle("bold",!!S.bold);showCount();
   cam.classList.toggle("mir",S.mirCam&&S.facing==="user");
   txt.classList.toggle("mir",S.mirTxt);
   pos=Math.min(pos,maxPos());render();
