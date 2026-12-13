@@ -25,7 +25,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* Start */
 #start{min-height:100dvh;display:flex;flex-direction:column}
-#start header{background:var(--navy);color:var(--creme);padding:calc(var(--st) + 18px) calc(22px + var(--sr)) 22px calc(22px + var(--sl));border-radius:0 0 26px 26px}
+#start header{display:flex;align-items:center;gap:12px;background:var(--navy);color:var(--creme);padding:calc(var(--st) + 18px) calc(22px + var(--sr)) 22px calc(22px + var(--sl));border-radius:0 0 26px 26px}
+.logo{width:64px;height:64px;flex:none}
 #start h1{font-family:Kalam,cursive;font-weight:700;font-size:36px;line-height:1.1;margin:0}
 #start header p{margin:6px 0 0;color:var(--sage);font-weight:300;font-size:16px;letter-spacing:.02em}
 #start main{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px calc(20px + var(--sr)) calc(24px + var(--sb)) calc(20px + var(--sl));max-width:760px;width:100%;margin:0 auto}
@@ -49,6 +50,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #scroller{will-change:transform;font-size:var(--fs);line-height:1.34;font-weight:500;text-shadow:0 1px 3px rgba(14,25,80,.8)}
 #txt{white-space:pre-wrap;overflow-wrap:break-word}
 #txt.mir{transform:scaleX(-1)}
+#stage.ac[data-edge=right] #txt{text-align:right}
 #tick{position:absolute;background:var(--terra);border-radius:3px;pointer-events:none}
 /* Kamera oben (oder unten) */
 #stage[data-edge=top] #prompt,#stage[data-edge=bottom] #prompt{left:0;right:0;top:0;height:calc(var(--pp) * 1dvh);background:linear-gradient(to bottom,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 72%,rgba(14,25,80,0) 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
@@ -78,6 +80,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:26px calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:linear-gradient(to top,rgba(14,25,80,.85),rgba(14,25,80,0));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5}
 #stage[data-edge=left] #bar{left:calc(var(--pp) * 1vw + 12vw);background:none}
 #stage[data-edge=right] #bar{right:calc(var(--pp) * 1vw + 12vw);background:none}
+#hudrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chip{font-size:14px;font-variant-numeric:tabular-nums;background:rgba(14,25,80,.55);color:var(--creme);padding:3px 12px;border-radius:999px;border:1px solid rgba(255,254,250,.55)}
 #hud{font-size:14px;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center;background:rgba(14,25,80,.55);padding:4px 12px;border-radius:999px}
 #hud .led{width:9px;height:9px;border-radius:50%;background:var(--sage)}
 #stage.rec #hud .led{background:#FF3B30;animation:blink 1s steps(2) infinite}
@@ -115,8 +119,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <div id="start">
   <header>
-    <h1>Teleprompter</h1>
-    <p>Das Haus in Dir · ablesen und dabei filmen</p>
+    <img class="logo" src="icon.png" alt="Logo Das Haus in Dir">
+    <div><h1>Teleprompter</h1>
+    <p>Das Haus in Dir · ablesen und dabei filmen</p></div>
   </header>
   <main>
     <div class="lbl"><label for="script">Dein Text</label><small id="dur"></small></div>
@@ -134,7 +139,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div id="count" hidden></div>
   <div id="toast" hidden></div>
   <div id="bar">
-    <div id="hud"><span class="led"></span><span id="time">00:00</span><span id="info"></span></div>
+    <div id="hudrow"><div id="hud"><span class="led"></span><span id="time">00:00</span><span id="info"></span></div><button class="chip norec" id="bCount" aria-label="Countdown vor der Aufnahme ändern"></button></div>
     <div id="btns">
       <button class="ib txt norec" id="bText">Text</button>
       <button class="ib" id="bSlow" aria-label="Langsamer"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="3" rx="1.5"/></svg></button>
@@ -159,7 +164,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <option value="top">Fest: oben</option><option value="left">Fest: links</option><option value="right">Fest: rechts</option><option value="bottom">Fest: unten</option>
     </select><small>Beim Drehen des Geräts wandern Punkt und Text mit zur Kamera.</small></label>
     <div class="row"><span>Punkt sitzt auf der falschen Seite?</span><button type="button" class="mini" id="bFlip">Seite tauschen</button><small>Gilt für die Haltung, in der Du das Gerät gerade hältst, und wird gemerkt. Schneller geht es mit einem Doppeltipp auf den roten Punkt. Test: Halte einen Finger auf die Kameralinse, dann wird das Bild dunkel.</small></div>
-    <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option></select></label>
+    <label class="row"><span>Text zur Kamera ausrichten</span><input type="checkbox" data-k="alignCam"><small>Liegt die Kamera rechts, steht der Text rechtsbündig und damit näher am roten Punkt.</small></label>
+    <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option></select><small>Lässt sich auch direkt im Aufnahmebild über „Start in … s“ umstellen.</small></label>
     <label class="row"><span>Lauftext startet mit der Aufnahme</span><input type="checkbox" data-k="auto"></label>
     <label class="row"><span>Kamera</span><select data-k="facing"><option value="user">Frontkamera</option><option value="environment">Rückkamera</option></select></label>
     <label class="row"><span>Videoqualität</span><select data-k="quality"><option value="720">HD (720p)</option><option value="1080">Full HD (1080p)</option><option value="2160">4K, falls das Gerät es zulässt</option></select><small id="qInfo"></small></label>
@@ -185,7 +191,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:3,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alignCam:true,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -206,7 +212,7 @@ function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
   stage.dataset.edge=edge();S.dotOff=(S.offs&&S.offs[stage.dataset.edge])||0;
   stage.style.setProperty("--fs",S.size+"px");stage.style.setProperty("--pp",S.pp);stage.style.setProperty("--dim",S.dim/100);stage.style.setProperty("--off",S.dotOff+"px");
-  $("dot").hidden=!S.dot;
+  $("dot").hidden=!S.dot;stage.classList.toggle("ac",!!S.alignCam);showCount();
   cam.classList.toggle("mir",S.mirCam&&S.facing==="user");
   txt.classList.toggle("mir",S.mirTxt);
   pos=Math.min(pos,maxPos());render();
@@ -254,6 +260,8 @@ requestAnimationFrame(frame);
   d.addEventListener("pointerup",up);d.addEventListener("pointercancel",function(){down=false});
 })();
 
+function showCount(){$("bCount").textContent=S.count?"Start in "+S.count+" s":"Start sofort"}
+$("bCount").onclick=function(){var L=[0,3,5,10,15,20,30],n=L[0];for(var i=0;i<L.length;i++)if(L[i]>S.count){n=L[i];break}S.count=n;save();var el=document.querySelector('[data-k="count"]');if(el)el.value=String(n);showCount()};
 $("bPlay").onclick=function(){setPlaying(!playing)};
 $("bTop").onclick=function(){pos=0;render();toast("Textanfang")};
 function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed,800)}
