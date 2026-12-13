@@ -185,7 +185,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,flip:{},count:3,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:3,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -204,7 +204,7 @@ function flipSide(){if(["top","left","right","bottom"].indexOf(S.camPos)>=0){S.c
 function maxPos(){return Math.max(0,txt.offsetHeight)}
 function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
-  stage.dataset.edge=edge();
+  stage.dataset.edge=edge();S.dotOff=(S.offs&&S.offs[stage.dataset.edge])||0;
   stage.style.setProperty("--fs",S.size+"px");stage.style.setProperty("--pp",S.pp);stage.style.setProperty("--dim",S.dim/100);stage.style.setProperty("--off",S.dotOff+"px");
   $("dot").hidden=!S.dot;
   cam.classList.toggle("mir",S.mirCam&&S.facing==="user");
@@ -250,7 +250,7 @@ requestAnimationFrame(frame);
   function ax(e){var ed=stage.dataset.edge;return ed==="top"||ed==="bottom"?e.clientX:e.clientY}
   d.addEventListener("pointerdown",function(e){down=true;mv=false;s0=ax(e);o0=S.dotOff;try{d.setPointerCapture(e.pointerId)}catch(x){}e.stopPropagation()});
   d.addEventListener("pointermove",function(e){if(!down)return;var ed=stage.dataset.edge,lim=(ed==="top"||ed==="bottom"?innerWidth:innerHeight)*.42;if(Math.abs(ax(e)-s0)>6)mv=true;if(!mv)return;S.dotOff=Math.round(Math.max(-lim,Math.min(lim,o0+ax(e)-s0)));stage.style.setProperty("--off",S.dotOff+"px")});
-  function up(){if(!down)return;down=false;if(mv){save();return}var n=Date.now();if(n-lastTap<450){lastTap=0;flipSide()}else lastTap=n}
+  function up(){if(!down)return;down=false;if(mv){if(!S.offs||typeof S.offs!=="object")S.offs={};S.offs[stage.dataset.edge]=S.dotOff;save();return}var n=Date.now();if(n-lastTap<450){lastTap=0;flipSide()}else lastTap=n}
   d.addEventListener("pointerup",up);d.addEventListener("pointercancel",function(){down=false});
 })();
 
