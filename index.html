@@ -55,6 +55,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #stage[data-al=center][data-edge=top] #scroller,#stage[data-al=center][data-edge=bottom] #scroller{padding-left:calc(22px + var(--sl));padding-right:calc(22px + var(--sr))}
 #stage[data-al=right][data-edge=top] #scroller,#stage[data-al=right][data-edge=bottom] #scroller{padding-left:calc(18px + var(--sl));padding-right:calc(30px + var(--sr))}
 #stage:not([data-al=left])[data-edge=top] #tick,#stage:not([data-al=left])[data-edge=bottom] #tick{display:none}
+#stage.anch[data-edge=top][data-al=left] #scroller{padding-left:max(calc(18px + var(--sl)),calc(50% + var(--off) - 10px))}
+#stage.anch[data-edge=top][data-al=right] #scroller{padding-right:max(calc(18px + var(--sr)),calc(50% - var(--off) - 10px))}
+#stage.anch[data-edge=top][data-al=center] #scroller{padding-left:max(calc(22px + var(--sl)),calc(22px + var(--off) * 2));padding-right:max(calc(22px + var(--sr)),calc(22px - var(--off) * 2))}
+#stage.anch[data-edge=top] #tick{display:none}
 #stage[data-caps=upper] #txt{text-transform:uppercase;letter-spacing:.02em}
 #stage[data-caps=small] #txt{font-variant-caps:small-caps;letter-spacing:.02em}
 #stage.bold #scroller{font-weight:700}
@@ -176,6 +180,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <label class="row"><span>Textausrichtung im Hochformat</span><select data-k="alTop"><option value="left">linksbündig</option><option value="center">zentriert</option><option value="right">rechtsbündig</option></select></label>
     <label class="row"><span>Textausrichtung, Kamera links</span><select data-k="alLeft"><option value="left">linksbündig</option><option value="center">zentriert</option><option value="right">rechtsbündig</option></select></label>
     <label class="row"><span>Textausrichtung, Kamera rechts</span><select data-k="alRight"><option value="left">linksbündig</option><option value="center">zentriert</option><option value="right">rechtsbündig</option></select><small>Jede Haltung des Geräts merkt sich ihre eigene Ausrichtung.</small></label>
+    <label class="row"><span>Text am roten Punkt ausrichten</span><input type="checkbox" data-k="anchor"><small>Gilt im Hochformat. Linksbündig beginnt jede Zeile am Punkt, rechtsbündig endet sie dort, zentriert liegt die Zeilenmitte darunter. Verschiebst Du den Punkt, wandert der Text mit. Die Zeilen werden dadurch kürzer.</small></label>
     <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option></select><small>Lässt sich auch direkt im Aufnahmebild über „Start in … s“ umstellen.</small></label>
     <label class="row"><span>Lauftext startet mit der Aufnahme</span><input type="checkbox" data-k="auto"></label>
     <label class="row"><span>Kamera</span><select data-k="facing"><option value="user">Frontkamera</option><option value="environment">Rückkamera</option></select></label>
@@ -202,7 +207,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alTop:"center",alLeft:"left",alRight:"right",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,anchor:false,alTop:"center",alLeft:"left",alRight:"right",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -223,7 +228,7 @@ function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
   stage.dataset.edge=edge();S.dotOff=(S.offs&&S.offs[stage.dataset.edge])||0;
   stage.style.setProperty("--fs",S.size+"px");stage.style.setProperty("--pp",S.pp);stage.style.setProperty("--dim",S.dim/100);stage.style.setProperty("--off",S.dotOff+"px");
-  $("dot").hidden=!S.dot;var ed=stage.dataset.edge;stage.dataset.al=ed==="left"?S.alLeft:ed==="right"?S.alRight:S.alTop;stage.dataset.caps=S.caps;stage.classList.toggle("bold",!!S.bold);showCount();
+  $("dot").hidden=!S.dot;var ed=stage.dataset.edge;stage.dataset.al=ed==="left"?S.alLeft:ed==="right"?S.alRight:S.alTop;stage.classList.toggle("anch",!!S.anchor);stage.dataset.caps=S.caps;stage.classList.toggle("bold",!!S.bold);showCount();
   cam.classList.toggle("mir",S.mirCam&&S.facing==="user");
   txt.classList.toggle("mir",S.mirTxt);
   pos=Math.min(pos,maxPos());render();
