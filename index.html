@@ -45,6 +45,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .btn.sec{background:var(--gelb);color:var(--navy)}
 .btn.ghost{border:2px solid var(--navy);padding:14px 20px}
 .btn:active{transform:scale(.98)}
+.go{display:flex;gap:10px}
+.go .btn{flex:1;padding:11px 8px;font-size:16px}
+.go .btn.ghost{padding:9px 8px}
+#bBig{background:var(--gelb)}
+#start.big{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;background:var(--creme);z-index:3}
+#start.big header,#start.big .lbl,#start.big #lib,#start.big #title,#start.big .hint,#start.big .go,#start.big #bNew,#start.big #bImp,#start.big #bSplit,#start.big #bDel{display:none}
+#start.big main{padding-top:calc(var(--st) + 10px);padding-bottom:10px;min-height:0}
+#start.big #script{min-height:0;font-size:19px}
 .hint{font-size:14px;line-height:1.45;opacity:.75;margin:0}
 .hint b{font-weight:600}
 
@@ -145,11 +153,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <select id="lib" class="fld" aria-label="Text auswählen"></select>
     <input id="title" class="fld" type="text" placeholder="Titel dieses Textes" aria-label="Titel dieses Textes" autocomplete="off">
     <textarea id="script" spellcheck="true" placeholder="Hier Deinen Text einfügen oder diktieren …"></textarea>
-    <div class="tools"><button type="button" id="bNew">Neuer Text</button><button type="button" id="bImp">Importieren</button><button type="button" id="bSplit">Aufteilen</button><button type="button" id="bDel">Löschen</button></div>
+    <div class="tools"><button type="button" id="bBig">Textfeld vergrößern</button><button type="button" id="bNew">Neuer Text</button><button type="button" id="bImp">Importieren</button><button type="button" id="bSplit">Aufteilen</button><button type="button" id="bDel">Löschen</button></div>
     <input type="file" id="file" accept=".txt,.md,text/plain" multiple hidden>
     <p class="hint" id="libMsg" role="status"></p>
-    <button class="btn pri" id="goCam">Kamera starten</button>
-    <button class="btn ghost" id="goText">Nur Text ablesen</button>
+    <div class="go"><button class="btn pri" id="goCam">Kamera starten</button><button class="btn ghost" id="goText">Nur Text ablesen</button></div>
     <p class="hint" id="startMsg">Beim ersten Start fragt das iPhone nach Kamera und Mikrofon. Als App ablegen: in Safari auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.</p>
   </main>
 </div>
@@ -245,6 +252,9 @@ $("lib").addEventListener("change",function(){LIB.cur=Number($("lib").value);sav
 $("bNew").onclick=function(){LIB.items.push({id:"t"+Date.now(),title:"Text "+pad(LIB.items.length+1),text:""});LIB.cur=LIB.items.length-1;saveLib();fillLib();$("title").focus();$("title").select()};
 $("bDel").onclick=function(){if(this.textContent==="Löschen"){this.textContent="Wirklich löschen?";return}LIB.items.splice(LIB.cur,1);if(!LIB.items.length)LIB.items.push({id:"t"+Date.now(),title:"Mein Text",text:""});LIB.cur=Math.min(LIB.cur,LIB.items.length-1);saveLib();fillLib()};
 $("bSplit").onclick=function(){var parts=splitTexts(script.value,nm(cur()));if(parts.length<2){msg("Keine Trennzeilen gefunden. Beginne jeden Text mit einer Zeile wie „# Titel“.");return}LIB.items.splice(LIB.cur,1);var n=addTexts(parts);msg(n+" Texte angelegt.")};
+function vv(){var v=window.visualViewport,st=$("start");st.style.setProperty("--vvh",(v?v.height:innerHeight)+"px");st.style.setProperty("--vvt",(v?v.offsetTop:0)+"px")}
+if(window.visualViewport){visualViewport.addEventListener("resize",vv);visualViewport.addEventListener("scroll",vv)}
+$("bBig").onclick=function(){var on=$("start").classList.toggle("big");this.textContent=on?"Fertig":"Textfeld vergrößern";vv();if(on)script.focus();else{script.blur();scrollTo(0,0)}};
 $("bImp").onclick=function(){$("file").click()};
 $("file").addEventListener("change",function(){var fs=Array.prototype.slice.call(this.files||[]),n=0,left=fs.length,inp=this;if(!left)return;function done(){if(--left===0){msg(n+(n===1?" Text":" Texte")+" importiert.");inp.value=""}}fs.forEach(function(f){var r=new FileReader();r.onload=function(){n+=addTexts(splitTexts(String(r.result||""),f.name.replace(/\.[^.]+$/,"")));done()};r.onerror=done;r.readAsText(f)})});
 $("bNext").onclick=function(){LIB.cur=(LIB.cur+1)%LIB.items.length;saveLib();fillLib();txt.textContent=cur().text.trim()||SAMPLE;setPlaying(false);pos=0;render();toast(nm(cur()),1300)};
