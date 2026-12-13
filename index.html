@@ -51,6 +51,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #txt{white-space:pre-wrap;overflow-wrap:break-word}
 #txt.mir{transform:scaleX(-1)}
 #stage.ac[data-edge=right] #txt{text-align:right}
+#stage[data-top=center][data-edge=top] #txt{text-align:center}
+#stage[data-top=center][data-edge=top] #scroller{padding-left:calc(22px + var(--sl));padding-right:calc(22px + var(--sr))}
+#stage[data-top=center][data-edge=top] #tick{display:none}
 #tick{position:absolute;background:var(--terra);border-radius:3px;pointer-events:none}
 /* Kamera oben (oder unten) */
 #stage[data-edge=top] #prompt,#stage[data-edge=bottom] #prompt{left:0;right:0;top:0;height:calc(var(--pp) * 1dvh);background:linear-gradient(to bottom,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 72%,rgba(14,25,80,0) 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
@@ -164,6 +167,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <option value="top">Fest: oben</option><option value="left">Fest: links</option><option value="right">Fest: rechts</option><option value="bottom">Fest: unten</option>
     </select><small>Beim Drehen des Geräts wandern Punkt und Text mit zur Kamera.</small></label>
     <div class="row"><span>Punkt sitzt auf der falschen Seite?</span><button type="button" class="mini" id="bFlip">Seite tauschen</button><small>Gilt für die Haltung, in der Du das Gerät gerade hältst, und wird gemerkt. Schneller geht es mit einem Doppeltipp auf den roten Punkt. Test: Halte einen Finger auf die Kameralinse, dann wird das Bild dunkel.</small></div>
+    <label class="row"><span>Text im Hochformat</span><select data-k="alignTop"><option value="center">zentriert unter der Kamera</option><option value="left">linksbündig</option></select></label>
     <label class="row"><span>Text zur Kamera ausrichten</span><input type="checkbox" data-k="alignCam"><small>Liegt die Kamera rechts, steht der Text rechtsbündig und damit näher am roten Punkt.</small></label>
     <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option></select><small>Lässt sich auch direkt im Aufnahmebild über „Start in … s“ umstellen.</small></label>
     <label class="row"><span>Lauftext startet mit der Aufnahme</span><input type="checkbox" data-k="auto"></label>
@@ -191,7 +195,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alignCam:true,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,alignCam:true,alignTop:"center",auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -212,7 +216,7 @@ function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
   stage.dataset.edge=edge();S.dotOff=(S.offs&&S.offs[stage.dataset.edge])||0;
   stage.style.setProperty("--fs",S.size+"px");stage.style.setProperty("--pp",S.pp);stage.style.setProperty("--dim",S.dim/100);stage.style.setProperty("--off",S.dotOff+"px");
-  $("dot").hidden=!S.dot;stage.classList.toggle("ac",!!S.alignCam);showCount();
+  $("dot").hidden=!S.dot;stage.classList.toggle("ac",!!S.alignCam);stage.dataset.top=S.alignTop;showCount();
   cam.classList.toggle("mir",S.mirCam&&S.facing==="user");
   txt.classList.toggle("mir",S.mirTxt);
   pos=Math.min(pos,maxPos());render();
