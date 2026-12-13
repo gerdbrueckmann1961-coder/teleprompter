@@ -195,6 +195,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <h2>Einstellungen <button id="setClose">Fertig</button></h2>
     <label class="row"><span>Schriftgröße</span><output></output><input type="range" min="20" max="80" step="1" data-k="size"></label>
     <label class="row"><span>Tempo</span><output></output><input type="range" min="1" max="40" step="1" data-k="speed"></label>
+    <label class="row"><span>Mein Sprechtempo</span><output></output><input type="range" min="80" max="220" step="5" data-k="wpm"><small>Wörter pro Minute. Daraus wird die Sprechzeit auf der Startseite berechnet. 130 ist ein ruhiges Vortragstempo.</small></label>
+    <div class="row"><span>Lauftext an mein Sprechtempo anpassen</span><button type="button" class="mini" id="bFit">Anpassen</button><small>Stellt das Tempo so ein, dass der gewählte Text ungefähr in Deiner Sprechzeit durchläuft.</small></div>
     <label class="row"><span>Größe der Textfläche</span><output></output><input type="range" min="25" max="80" step="1" data-k="pp"></label>
     <label class="row"><span>Abdunklung hinter dem Text</span><output></output><input type="range" min="0" max="90" step="5" data-k="dim"></label>
     <label class="row"><span>Roter Blickpunkt</span><input type="checkbox" data-k="dot"><small>Markiert die Kamera. Der Text läuft direkt daneben. Sitzt der Punkt nicht genau an der Linse, kannst Du ihn mit dem Finger verschieben. Merksatz: Die Kamera sitzt immer gegenüber vom Ladeanschluss.</small></label>
@@ -236,7 +238,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,anchor:false,alTop:"center",alLeft:"left",alRight:"right",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,wpm:130,anchor:false,alTop:"center",alLeft:"left",alRight:"right",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -262,7 +264,10 @@ function msg(m){var e=$("libMsg");e.textContent=m;clearTimeout(msg.t);msg.t=setT
 function splitTexts(raw,fallback){var out=[],t=null;raw.replace(/\r/g,"").split("\n").forEach(function(l){var m=/^\s*#+\s*(.*)$/.exec(l);if(m){if(t)out.push(t);t={title:m[1].trim()||"Ohne Titel",text:""}}else{if(!t)t={title:fallback,text:""};t.text+=l+"\n"}});if(t)out.push(t);return out.map(function(x){return{title:x.title,text:x.text.trim()}}).filter(function(x){return x.text})}
 function addTexts(arr){if(!arr.length)return 0;arr.forEach(function(x,i){LIB.items.push({id:"t"+Date.now()+"_"+i,title:x.title,text:x.text})});LIB.cur=LIB.items.length-arr.length;saveLib();fillLib();return arr.length}
 function words(){var t=script.value.trim();return t?t.split(/\s+/).length:0}
-function updDur(){var w=words(),s=Math.round(w/130*60);var n=LIB.items.length,d=LIB.items.filter(function(x){return x.done}).length;$("dur").textContent=[w?w+" Wörter · ca. "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+" Min.":"",""].filter(Boolean).join(" · ")}
+function ms2(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function runH(){var hid=stage.hidden;if(hid){stage.style.visibility="hidden";stage.hidden=false;txt.textContent=script.value.trim()||SAMPLE;apply()}var h=txt.offsetHeight;if(hid){stage.hidden=true;stage.style.visibility=""}return h}
+function pxps(){return S.speed*3*(S.size/34)}
+function updDur(){var w=words();$("dur").textContent=w?w+" Wörter · Sprechzeit ca. "+ms2(w/(S.wpm||130)*60)+" · Lauftext bei Tempo "+S.speed+": "+ms2(runH()/pxps()):""}
 script.addEventListener("input",function(){cur().text=script.value;saveLib();updDur()});
 $("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[$("lib").selectedIndex];if(o)o.textContent=mk(cur())+pad(LIB.cur+1)+" · "+nm(cur());showNext()});
 $("lib").addEventListener("change",function(){LIB.cur=Number($("lib").value);saveLib();fillLib()});
@@ -298,12 +303,12 @@ function save(){store.set("dhid-tp-settings",S)}
 /* Einstellungen binden */
 Array.prototype.forEach.call(document.querySelectorAll("[data-k]"),function(el){
   var k=el.dataset.k,out=el.parentNode.querySelector("output");
-  function show(){if(out)out.textContent=S[k]+(k==="size"?" px":k==="pp"||k==="dim"?" %":"")}
+  function show(){if(out)out.textContent=S[k]+(k==="size"?" px":k==="pp"||k==="dim"?" %":k==="wpm"?" Wörter/Min.":"")}
   if(el.type==="checkbox")el.checked=!!S[k];else el.value=String(S[k]);show();
   el.addEventListener(el.type==="range"?"input":"change",function(){
     S[k]=el.type==="checkbox"?el.checked:(el.type==="range"||el.hasAttribute("data-n"))?Number(el.value):el.value;
     if(k==="camPos")S.dotOff=0;
-    save();show();apply();
+    save();show();apply();updDur();
     if((k==="facing"||k==="quality")&&stream)startCam();
   });
 });
@@ -340,12 +345,14 @@ function showCount(){$("bCount").textContent=S.count?"Start in "+S.count+" s":"S
 $("bCount").onclick=function(){var L=[0,3,5,10,15,20,30],n=L[0];for(var i=0;i<L.length;i++)if(L[i]>S.count){n=L[i];break}S.count=n;save();var el=document.querySelector('[data-k="count"]');if(el)el.value=String(n);showCount()};
 $("bPlay").onclick=function(){setPlaying(!playing)};
 $("bTop").onclick=function(){pos=0;render();toast("Textanfang")};
-function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed+" von 40",1000)}
+function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed+" von 40 · Durchlauf "+ms2(txt.offsetHeight/pxps()),1500)}
 $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)};
 $("bSet").onclick=function(){$("settings").hidden=false};
+$("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(40,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 40",1500)};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updDur()});
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
-$("bText").onclick=function(){setPlaying(false);stage.hidden=true;$("start").hidden=false;$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
+$("bText").onclick=function(){setPlaying(false);stage.hidden=true;$("start").hidden=false;updDur();$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
 
 /* Kamera */
 var Q={"720":[1280,720,5e6],"1080":[1920,1080,10e6],"2160":[3840,2160,24e6]};
