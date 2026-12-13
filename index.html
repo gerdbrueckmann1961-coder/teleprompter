@@ -103,6 +103,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .row output{font-variant-numeric:tabular-nums;opacity:.7}
 .row select{border:2px solid var(--sage);border-radius:10px;padding:6px 8px;background:#fff;max-width:56vw}
 .row input[type=checkbox]{width:26px;height:26px;accent-color:var(--terra)}
+.row .mini{background:var(--terra);color:var(--creme);font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px}
 .row small{grid-column:1/-1;opacity:.7;font-size:13.5px;line-height:1.4}
 #done video{width:100%;max-height:38dvh;border-radius:16px;background:var(--navy)}
 #done .col{display:flex;flex-direction:column;gap:10px;margin-top:14px}
@@ -157,6 +158,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <option value="long">Automatisch: iPad mit Kamera an der langen Seite</option>
       <option value="top">Fest: oben</option><option value="left">Fest: links</option><option value="right">Fest: rechts</option><option value="bottom">Fest: unten</option>
     </select><small>Beim Drehen des Geräts wandern Punkt und Text mit zur Kamera.</small></label>
+    <div class="row"><span>Punkt sitzt auf der falschen Seite?</span><button type="button" class="mini" id="bFlip">Seite tauschen</button><small>Gilt für die Haltung, in der Du das Gerät gerade hältst, und wird gemerkt. Schneller geht es mit einem Doppeltipp auf den roten Punkt. Test: Halte einen Finger auf die Kameralinse, dann wird das Bild dunkel.</small></div>
     <label class="row"><span>Countdown vor der Aufnahme</span><select data-k="count" data-n><option value="0">aus</option><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option></select></label>
     <label class="row"><span>Lauftext startet mit der Aufnahme</span><input type="checkbox" data-k="auto"></label>
     <label class="row"><span>Kamera</span><select data-k="facing"><option value="user">Frontkamera</option><option value="environment">Rückkamera</option></select></label>
@@ -183,7 +185,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,count:3,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
+var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,flip:{},count:3,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
@@ -197,7 +199,8 @@ script.addEventListener("input",function(){store.set("dhid-tp-text",script.value
 
 function toast(m,ms){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},ms||1400)}
 function angle(){var a=0;if(screen.orientation&&typeof screen.orientation.angle==="number")a=screen.orientation.angle;else if(typeof window.orientation==="number")a=window.orientation;return((a%360)+360)%360}
-function edge(){if(["top","left","right","bottom"].indexOf(S.camPos)>=0)return S.camPos;var a=angle();var m=S.camPos==="long"?{0:"right",90:"top",180:"left",270:"bottom"}:{0:"top",90:"left",180:"bottom",270:"right"};return m[a]||"top"}
+function edge(){if(["top","left","right","bottom"].indexOf(S.camPos)>=0)return S.camPos;var a=angle();var m=S.camPos==="long"?{0:"right",90:"top",180:"left",270:"bottom"}:{0:"top",90:"left",180:"bottom",270:"right"};var e=m[a]||"top";if(S.flip&&S.flip[a])e={top:"bottom",bottom:"top",left:"right",right:"left"}[e];return e}
+function flipSide(){if(["top","left","right","bottom"].indexOf(S.camPos)>=0){S.camPos={top:"bottom",bottom:"top",left:"right",right:"left"}[S.camPos];var se=document.querySelector('[data-k="camPos"]');if(se)se.value=S.camPos}else{if(!S.flip||typeof S.flip!=="object")S.flip={};var a=angle();S.flip[a]=!S.flip[a]}S.dotOff=0;save();apply();toast("Punkt und Text auf die andere Seite gesetzt",1600)}
 function maxPos(){return Math.max(0,txt.offsetHeight)}
 function render(){scroller.style.transform="translate3d(0,"+(-pos)+"px,0)"}
 function apply(){
@@ -243,12 +246,12 @@ requestAnimationFrame(frame);
   function up(){if(!down)return;down=false;if(!moved)setPlaying(!playing)}
   p.addEventListener("pointerup",up);p.addEventListener("pointercancel",function(){down=false});
 })();
-(function(){var d=$("dot"),s0=0,o0=0,down=false;
+(function(){var d=$("dot"),s0=0,o0=0,down=false,mv=false,lastTap=0;
   function ax(e){var ed=stage.dataset.edge;return ed==="top"||ed==="bottom"?e.clientX:e.clientY}
-  d.addEventListener("pointerdown",function(e){down=true;s0=ax(e);o0=S.dotOff;try{d.setPointerCapture(e.pointerId)}catch(x){}e.stopPropagation()});
-  d.addEventListener("pointermove",function(e){if(!down)return;var ed=stage.dataset.edge,lim=(ed==="top"||ed==="bottom"?innerWidth:innerHeight)*.42;S.dotOff=Math.round(Math.max(-lim,Math.min(lim,o0+ax(e)-s0)));stage.style.setProperty("--off",S.dotOff+"px")});
-  function up(){if(down){down=false;save()}}
-  d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
+  d.addEventListener("pointerdown",function(e){down=true;mv=false;s0=ax(e);o0=S.dotOff;try{d.setPointerCapture(e.pointerId)}catch(x){}e.stopPropagation()});
+  d.addEventListener("pointermove",function(e){if(!down)return;var ed=stage.dataset.edge,lim=(ed==="top"||ed==="bottom"?innerWidth:innerHeight)*.42;if(Math.abs(ax(e)-s0)>6)mv=true;if(!mv)return;S.dotOff=Math.round(Math.max(-lim,Math.min(lim,o0+ax(e)-s0)));stage.style.setProperty("--off",S.dotOff+"px")});
+  function up(){if(!down)return;down=false;if(mv){save();return}var n=Date.now();if(n-lastTap<450){lastTap=0;flipSide()}else lastTap=n}
+  d.addEventListener("pointerup",up);d.addEventListener("pointercancel",function(){down=false});
 })();
 
 $("bPlay").onclick=function(){setPlaying(!playing)};
@@ -256,6 +259,7 @@ $("bTop").onclick=function(){pos=0;render();toast("Textanfang")};
 function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed,800)}
 $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)};
 $("bSet").onclick=function(){$("settings").hidden=false};
+$("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
 $("bText").onclick=function(){setPlaying(false);stage.hidden=true;$("start").hidden=false;$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
 
