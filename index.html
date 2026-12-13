@@ -36,6 +36,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #script:focus{border-color:var(--terra)}
 .fld{width:100%;border:2px solid var(--sage);border-radius:14px;background:#fff;padding:11px 14px;font-size:17px;outline:none}
 .fld:focus{border-color:var(--terra)}
+.lbl{flex-wrap:wrap;gap:2px 10px}
+.librow{display:flex;gap:8px;align-items:stretch}
+.librow .fld{flex:1;min-width:0}
+.donebtn{flex:none;min-width:98px;padding:0 12px;border-radius:14px;border:2px solid var(--sage);background:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.donebtn.on{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools button{flex:1 1 auto;padding:10px 12px;border-radius:999px;background:var(--sage);font-weight:600;font-size:15px}
 #libMsg:empty{display:none}
@@ -150,7 +155,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </header>
   <main>
     <div class="lbl"><label for="lib">Texte auswählen &amp; bearbeiten</label><small id="dur"></small></div>
-    <select id="lib" class="fld" aria-label="Text auswählen"></select>
+    <div class="librow"><select id="lib" class="fld" aria-label="Text auswählen"></select><button type="button" id="bDone" class="donebtn" aria-pressed="false" aria-label="Text als erledigt markieren">offen</button></div>
     <input id="title" class="fld" type="text" placeholder="Titel dieses Textes" aria-label="Titel dieses Textes" autocomplete="off">
     <textarea id="script" spellcheck="true" placeholder="Hier Deinen Text einfügen oder diktieren …"></textarea>
     <div class="tools"><button type="button" id="bBig">Textfeld vergrößern</button><button type="button" id="bNew">Neuer Text</button><button type="button" id="bImp">Importieren</button><button type="button" id="bSplit">Aufteilen</button><button type="button" id="bDel">Löschen</button></div>
@@ -239,15 +244,18 @@ function cur(){return LIB.items[LIB.cur]}
 function saveLib(){store.set("dhid-tp-lib",LIB)}
 function nm(it){return it.title||"Ohne Titel"}
 function pad(n){return(n<10?"0":"")+n}
-function showNext(){var b=$("bNext");b.hidden=LIB.items.length<2;b.textContent=pad(LIB.cur+1)+"/"+pad(LIB.items.length)+" · "+nm(cur())+" ›"}
-function fillLib(){var s=$("lib");s.innerHTML="";LIB.items.forEach(function(it,i){var o=document.createElement("option");o.value=i;o.textContent=pad(i+1)+" · "+nm(it);s.appendChild(o)});s.value=LIB.cur;$("title").value=cur().title;script.value=cur().text;updDur();$("bDel").textContent="Löschen";showNext()}
+function mk(it){return it.done?"✅ ":"⬜ "}
+function showDone(){var b=$("bDone"),d=!!cur().done;b.classList.toggle("on",d);b.textContent=d?"✓ erledigt":"offen";b.setAttribute("aria-pressed",d?"true":"false")}
+function markRec(){if(!cur().done){cur().done=true;saveLib();fillLib()}}
+function showNext(){var b=$("bNext");b.hidden=LIB.items.length<2;b.textContent=(cur().done?"✓ ":"")+pad(LIB.cur+1)+"/"+pad(LIB.items.length)+" · "+nm(cur())+" ›"}
+function fillLib(){var s=$("lib");s.innerHTML="";LIB.items.forEach(function(it,i){var o=document.createElement("option");o.value=i;o.textContent=mk(it)+pad(i+1)+" · "+nm(it);s.appendChild(o)});s.value=LIB.cur;$("title").value=cur().title;script.value=cur().text;updDur();$("bDel").textContent="Löschen";showNext();showDone()}
 function msg(m){var e=$("libMsg");e.textContent=m;clearTimeout(msg.t);msg.t=setTimeout(function(){e.textContent=""},6000)}
 function splitTexts(raw,fallback){var out=[],t=null;raw.replace(/\r/g,"").split("\n").forEach(function(l){var m=/^\s*#+\s*(.*)$/.exec(l);if(m){if(t)out.push(t);t={title:m[1].trim()||"Ohne Titel",text:""}}else{if(!t)t={title:fallback,text:""};t.text+=l+"\n"}});if(t)out.push(t);return out.map(function(x){return{title:x.title,text:x.text.trim()}}).filter(function(x){return x.text})}
 function addTexts(arr){if(!arr.length)return 0;arr.forEach(function(x,i){LIB.items.push({id:"t"+Date.now()+"_"+i,title:x.title,text:x.text})});LIB.cur=LIB.items.length-arr.length;saveLib();fillLib();return arr.length}
 function words(){var t=script.value.trim();return t?t.split(/\s+/).length:0}
-function updDur(){var w=words(),s=Math.round(w/130*60);$("dur").textContent=w?w+" Wörter · ca. "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+" Min.":""}
+function updDur(){var w=words(),s=Math.round(w/130*60);var n=LIB.items.length,d=LIB.items.filter(function(x){return x.done}).length;$("dur").textContent=[w?w+" Wörter · ca. "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+" Min.":"",n>1?d+" von "+n+" erledigt":""].filter(Boolean).join(" · ")}
 script.addEventListener("input",function(){cur().text=script.value;saveLib();updDur()});
-$("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[LIB.cur];if(o)o.textContent=pad(LIB.cur+1)+" · "+nm(cur());showNext()});
+$("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[LIB.cur];if(o)o.textContent=mk(cur())+pad(LIB.cur+1)+" · "+nm(cur());showNext()});
 $("lib").addEventListener("change",function(){LIB.cur=Number($("lib").value);saveLib();fillLib()});
 $("bNew").onclick=function(){LIB.items.push({id:"t"+Date.now(),title:"Text "+pad(LIB.items.length+1),text:""});LIB.cur=LIB.items.length-1;saveLib();fillLib();$("title").focus();$("title").select()};
 $("bDel").onclick=function(){if(this.textContent==="Löschen"){this.textContent="Wirklich löschen?";return}LIB.items.splice(LIB.cur,1);if(!LIB.items.length)LIB.items.push({id:"t"+Date.now(),title:"Mein Text",text:""});LIB.cur=Math.min(LIB.cur,LIB.items.length-1);saveLib();fillLib()};
@@ -255,6 +263,7 @@ $("bSplit").onclick=function(){var parts=splitTexts(script.value,nm(cur()));if(p
 function vv(){var v=window.visualViewport,st=$("start");st.style.setProperty("--vvh",(v?v.height:innerHeight)+"px");st.style.setProperty("--vvt",(v?v.offsetTop:0)+"px")}
 if(window.visualViewport){visualViewport.addEventListener("resize",vv);visualViewport.addEventListener("scroll",vv)}
 $("bBig").onclick=function(){var on=$("start").classList.toggle("big");this.textContent=on?"Textfeld verkleinern":"Textfeld vergrößern";vv();if(on)script.focus();else{script.blur();scrollTo(0,0)}};
+$("bDone").onclick=function(){cur().done=!cur().done;saveLib();fillLib()};
 $("bImp").onclick=function(){$("file").click()};
 $("file").addEventListener("change",function(){var fs=Array.prototype.slice.call(this.files||[]),n=0,left=fs.length,inp=this;if(!left)return;function done(){if(--left===0){msg(n+(n===1?" Text":" Texte")+" importiert.");inp.value=""}}fs.forEach(function(f){var r=new FileReader();r.onload=function(){n+=addTexts(splitTexts(String(r.result||""),f.name.replace(/\.[^.]+$/,"")));done()};r.onerror=done;r.readAsText(f)})});
 $("bNext").onclick=function(){LIB.cur=(LIB.cur+1)%LIB.items.length;saveLib();fillLib();txt.textContent=cur().text.trim()||SAMPLE;setPlaying(false);pos=0;render();toast(nm(cur()),1300)};
@@ -393,11 +402,11 @@ $("recBtn").onclick=function(){
   $("time").textContent="00:00";
   countdown(S.count).then(function(ok){if(!ok)return;if(startRec()&&S.auto)setPlaying(true)});
 };
-function download(){var a=document.createElement("a");a.href=blobUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove()}
+function download(){var a=document.createElement("a");a.href=blobUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove();markRec()}
 $("bDown").onclick=download;
 $("bShare").onclick=function(){
   var f;try{f=new File([blob],fileName,{type:blob.type})}catch(e){download();return}
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")download()})}else download();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(markRec,function(e){if(e&&e.name!=="AbortError")download()})}else download();
 };
 $("bDiscard").onclick=function(){
   if(this.textContent==="Verwerfen"){this.textContent="Wirklich verwerfen? Nochmal tippen";return}
