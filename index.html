@@ -141,7 +141,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <p>Das Haus in Dir · ablesen &amp; filmen</p></div>
   </header>
   <main>
-    <div class="lbl"><label for="lib">Deine Texte</label><small id="dur"></small></div>
+    <div class="lbl"><label for="lib">Deine Texte: auswählen und bearbeiten</label><small id="dur"></small></div>
     <select id="lib" class="fld" aria-label="Text auswählen"></select>
     <input id="title" class="fld" type="text" placeholder="Titel dieses Textes" aria-label="Titel dieses Textes" autocomplete="off">
     <textarea id="script" spellcheck="true" placeholder="Hier Deinen Text einfügen oder diktieren …"></textarea>
@@ -231,17 +231,18 @@ if(!(LIB.cur>=0&&LIB.cur<LIB.items.length))LIB.cur=0;
 function cur(){return LIB.items[LIB.cur]}
 function saveLib(){store.set("dhid-tp-lib",LIB)}
 function nm(it){return it.title||"Ohne Titel"}
-function showNext(){var b=$("bNext");b.hidden=LIB.items.length<2;b.textContent=(LIB.cur+1)+"/"+LIB.items.length+" "+nm(cur())+" ›"}
-function fillLib(){var s=$("lib");s.innerHTML="";LIB.items.forEach(function(it,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+nm(it);s.appendChild(o)});s.value=LIB.cur;$("title").value=cur().title;script.value=cur().text;updDur();$("bDel").textContent="Löschen";showNext()}
+function pad(n){return(n<10?"0":"")+n}
+function showNext(){var b=$("bNext");b.hidden=LIB.items.length<2;b.textContent=pad(LIB.cur+1)+"/"+pad(LIB.items.length)+" · "+nm(cur())+" ›"}
+function fillLib(){var s=$("lib");s.innerHTML="";LIB.items.forEach(function(it,i){var o=document.createElement("option");o.value=i;o.textContent=pad(i+1)+" · "+nm(it);s.appendChild(o)});s.value=LIB.cur;$("title").value=cur().title;script.value=cur().text;updDur();$("bDel").textContent="Löschen";showNext()}
 function msg(m){var e=$("libMsg");e.textContent=m;clearTimeout(msg.t);msg.t=setTimeout(function(){e.textContent=""},6000)}
 function splitTexts(raw,fallback){var out=[],t=null;raw.replace(/\r/g,"").split("\n").forEach(function(l){var m=/^\s*#+\s*(.*)$/.exec(l);if(m){if(t)out.push(t);t={title:m[1].trim()||"Ohne Titel",text:""}}else{if(!t)t={title:fallback,text:""};t.text+=l+"\n"}});if(t)out.push(t);return out.map(function(x){return{title:x.title,text:x.text.trim()}}).filter(function(x){return x.text})}
 function addTexts(arr){if(!arr.length)return 0;arr.forEach(function(x,i){LIB.items.push({id:"t"+Date.now()+"_"+i,title:x.title,text:x.text})});LIB.cur=LIB.items.length-arr.length;saveLib();fillLib();return arr.length}
 function words(){var t=script.value.trim();return t?t.split(/\s+/).length:0}
 function updDur(){var w=words(),s=Math.round(w/130*60);$("dur").textContent=w?w+" Wörter · ca. "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+" Min.":""}
 script.addEventListener("input",function(){cur().text=script.value;saveLib();updDur()});
-$("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[LIB.cur];if(o)o.textContent=(LIB.cur+1)+". "+nm(cur());showNext()});
+$("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[LIB.cur];if(o)o.textContent=pad(LIB.cur+1)+" · "+nm(cur());showNext()});
 $("lib").addEventListener("change",function(){LIB.cur=Number($("lib").value);saveLib();fillLib()});
-$("bNew").onclick=function(){LIB.items.push({id:"t"+Date.now(),title:"Text "+(LIB.items.length+1),text:""});LIB.cur=LIB.items.length-1;saveLib();fillLib();$("title").focus();$("title").select()};
+$("bNew").onclick=function(){LIB.items.push({id:"t"+Date.now(),title:"Text "+pad(LIB.items.length+1),text:""});LIB.cur=LIB.items.length-1;saveLib();fillLib();$("title").focus();$("title").select()};
 $("bDel").onclick=function(){if(this.textContent==="Löschen"){this.textContent="Wirklich löschen?";return}LIB.items.splice(LIB.cur,1);if(!LIB.items.length)LIB.items.push({id:"t"+Date.now(),title:"Mein Text",text:""});LIB.cur=Math.min(LIB.cur,LIB.items.length-1);saveLib();fillLib()};
 $("bSplit").onclick=function(){var parts=splitTexts(script.value,nm(cur()));if(parts.length<2){msg("Keine Trennzeilen gefunden. Beginne jeden Text mit einer Zeile wie „# Titel“.");return}LIB.items.splice(LIB.cur,1);var n=addTexts(parts);msg(n+" Texte angelegt.")};
 $("bImp").onclick=function(){$("file").click()};
