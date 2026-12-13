@@ -254,7 +254,7 @@ $("bDel").onclick=function(){if(this.textContent==="Löschen"){this.textContent=
 $("bSplit").onclick=function(){var parts=splitTexts(script.value,nm(cur()));if(parts.length<2){msg("Keine Trennzeilen gefunden. Beginne jeden Text mit einer Zeile wie „# Titel“.");return}LIB.items.splice(LIB.cur,1);var n=addTexts(parts);msg(n+" Texte angelegt.")};
 function vv(){var v=window.visualViewport,st=$("start");st.style.setProperty("--vvh",(v?v.height:innerHeight)+"px");st.style.setProperty("--vvt",(v?v.offsetTop:0)+"px")}
 if(window.visualViewport){visualViewport.addEventListener("resize",vv);visualViewport.addEventListener("scroll",vv)}
-$("bBig").onclick=function(){var on=$("start").classList.toggle("big");this.textContent=on?"Fertig":"Textfeld vergrößern";vv();if(on)script.focus();else{script.blur();scrollTo(0,0)}};
+$("bBig").onclick=function(){var on=$("start").classList.toggle("big");this.textContent=on?"Textfeld verkleinern":"Textfeld vergrößern";vv();if(on)script.focus();else{script.blur();scrollTo(0,0)}};
 $("bImp").onclick=function(){$("file").click()};
 $("file").addEventListener("change",function(){var fs=Array.prototype.slice.call(this.files||[]),n=0,left=fs.length,inp=this;if(!left)return;function done(){if(--left===0){msg(n+(n===1?" Text":" Texte")+" importiert.");inp.value=""}}fs.forEach(function(f){var r=new FileReader();r.onload=function(){n+=addTexts(splitTexts(String(r.result||""),f.name.replace(/\.[^.]+$/,"")));done()};r.onerror=done;r.readAsText(f)})});
 $("bNext").onclick=function(){LIB.cur=(LIB.cur+1)%LIB.items.length;saveLib();fillLib();txt.textContent=cur().text.trim()||SAMPLE;setPlaying(false);pos=0;render();toast(nm(cur()),1300)};
