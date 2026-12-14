@@ -20,6 +20,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--creme);color:var(--navy);font-family:Outfit,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
+html.onstage,html.onstage body{background:var(--navy)}
 button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 
@@ -432,7 +433,7 @@ function openHelp(){$("settings").hidden=true;$("help").hidden=false;$("help").s
 $("bHelp").onclick=openHelp;$("bHelp2").onclick=openHelp;$("helpClose").onclick=function(){$("help").hidden=true};
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
-$("bText").onclick=function(){setPlaying(false);stage.hidden=true;$("start").hidden=false;updDur();$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
+$("bText").onclick=function(){setPlaying(false);stage.hidden=true;document.documentElement.classList.remove("onstage");$("start").hidden=false;updDur();$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
 
 /* Kamera */
 var Q={"720":[1280,720,5e6],"1080":[1920,1080,10e6],"2160":[3840,2160,24e6]};
@@ -453,7 +454,7 @@ function startCam(){
   });
 }
 function lock(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w},function(){})}catch(e){}}
-function enter(){txt.textContent=script.value.trim()||SAMPLE;$("start").hidden=true;stage.hidden=false;apply();render();lock()}
+function enter(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();scrollTo(0,0);document.documentElement.classList.add("onstage");txt.textContent=script.value.trim()||SAMPLE;$("start").hidden=true;stage.hidden=false;apply();render();lock()}
 $("goCam").onclick=function(){
   if(stream){enter();return}
   var b=this;b.disabled=true;
