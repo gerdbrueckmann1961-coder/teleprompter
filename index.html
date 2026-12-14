@@ -60,7 +60,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .go .btn.ghost{padding:9px 8px}
 #bBig{background:var(--gelb)}
 #start.big{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;background:var(--creme);z-index:3}
-#start.big header,#start.big .lbl,#start.big #lib,#start.big #title,#start.big .hint,#start.big .go,#start.big #bNew,#start.big #bImp,#start.big #bSplit,#start.big #bDel{display:none}
+#start.big header,#start.big .lbl,#start.big #lib,#start.big #title,#start.big .hint,#start.big .go,#start.big #bNew,#start.big #bImp,#start.big #bSplit,#start.big #bDel,#start.big .linkbtn{display:none}
 #start.big main{padding-top:calc(var(--st) + 10px);padding-bottom:10px;min-height:0}
 #start.big #script{min-height:0;font-size:19px}
 .hint{font-size:14px;line-height:1.45;opacity:.75;margin:0}
@@ -147,6 +147,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #done video{width:100%;max-height:38dvh;border-radius:16px;background:var(--navy)}
 #done .col{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 #done p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
+.linkbtn{align-self:center;padding:8px 16px;border-radius:999px;border:2px solid var(--sage);font-size:14px;font-weight:600}
 .helpbtn{margin-left:auto;flex:none;width:38px;height:38px;border:2px solid var(--sage);color:var(--creme);border-radius:50%;font-size:19px;font-weight:600}
 #help{position:fixed;inset:0;z-index:30;background:var(--creme);color:var(--navy);overflow:auto;-webkit-overflow-scrolling:touch;padding:0 calc(20px + var(--sr)) calc(var(--sb) + 28px) calc(20px + var(--sl))}
 #help .hin{max-width:680px;margin:0 auto}
@@ -179,6 +180,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <p class="hint" id="libMsg" role="status"></p>
     <div class="go"><button class="btn pri" id="goCam">Kamera starten</button><button class="btn ghost" id="goText">Nur Text ablesen</button></div>
     <p class="hint" id="startMsg">Beim ersten Start fragt das iPhone nach Kamera und Mikrofon. Als App ablegen: in Safari auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.</p>
+    <button type="button" class="linkbtn" id="bReload">↻ App neu laden</button>
   </main>
 </div>
 
@@ -228,6 +230,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <label class="row"><span>Videoqualität</span><select data-k="quality"><option value="720">HD (720p)</option><option value="1080">Full HD (1080p)</option><option value="2160">4K, falls das Gerät es zulässt</option></select><small id="qInfo"></small></label>
     <label class="row"><span>Vorschau spiegeln</span><input type="checkbox" data-k="mirCam"><small>Betrifft nur die Anzeige. Das gespeicherte Video ist nicht gespiegelt.</small></label>
     <label class="row"><span>Text spiegeln</span><input type="checkbox" data-k="mirTxt"><small>Für Teleprompter mit Spiegelglas.</small></label>
+    <div class="row"><span>App neu laden</span><button type="button" class="mini" id="bReload2">Neu laden</button><small>Holt die neueste Fassung und baut den Bildschirm neu auf. Texte &amp; Einstellungen bleiben erhalten.</small></div>
     <div class="row"><span>Bedienungsanleitung</span><button type="button" class="mini" id="bHelp2">Öffnen</button></div>
   </div>
 
@@ -423,6 +426,8 @@ $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)}
 $("bSet").onclick=function(){$("settings").hidden=false};
 $("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(20,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 20",1500)};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updDur()});
+function reloadApp(){location.replace(location.pathname+"?v="+Date.now())}
+$("bReload").onclick=reloadApp;$("bReload2").onclick=reloadApp;
 function openHelp(){$("settings").hidden=true;$("help").hidden=false;$("help").scrollTop=0}
 $("bHelp").onclick=openHelp;$("bHelp2").onclick=openHelp;$("helpClose").onclick=function(){$("help").hidden=true};
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
