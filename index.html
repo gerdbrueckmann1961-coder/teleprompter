@@ -59,6 +59,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .go{display:flex;gap:10px}
 .go .btn{flex:1;padding:11px 8px;font-size:16px}
 .go .btn.ghost{padding:9px 8px}
+#start .go{gap:8px}
+#start .go .btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:6px 4px;font-size:14px;line-height:1.15}
 #bBig{background:var(--gelb)}
 #start.big{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;background:var(--creme);z-index:3}
 #start.big header,#start.big .lbl,#start.big #lib,#start.big #title,#start.big .hint,#start.big .go,#start.big #bNew,#start.big #bImp,#start.big #bSplit,#start.big #bDel,#start.big .linkbtn{display:none}
@@ -179,9 +181,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="tools"><button type="button" id="bBig">Textfeld vergrößern</button><button type="button" id="bNew">Neuer Text</button><button type="button" id="bImp">Importieren</button><button type="button" id="bSplit">Aufteilen</button><button type="button" id="bDel">Löschen</button></div>
     <input type="file" id="file" accept=".txt,.md,text/plain" multiple hidden>
     <p class="hint" id="libMsg" role="status"></p>
-    <div class="go"><button class="btn pri" id="goCam">Kamera starten</button><button class="btn ghost" id="goText">Nur Text ablesen</button></div>
+    <div class="go"><button class="btn pri" id="goCam">Kamera starten</button><button class="btn ghost" id="goText">Nur Text ablesen</button><button type="button" class="btn ghost" id="bReload">↻ App neu laden</button></div>
     <p class="hint" id="startMsg"></p>
-    <button type="button" class="linkbtn" id="bReload">↻ App neu laden</button>
   </main>
 </div>
 
