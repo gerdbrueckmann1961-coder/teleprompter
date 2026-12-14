@@ -194,7 +194,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="sheet" id="settings" hidden>
     <h2>Einstellungen <button id="setClose">Fertig</button></h2>
     <label class="row"><span>Schriftgröße</span><output></output><input type="range" min="20" max="80" step="1" data-k="size"></label>
-    <label class="row"><span>Tempo</span><output></output><input type="range" min="1" max="40" step="1" data-k="speed"></label>
+    <label class="row"><span>Tempo</span><output></output><input type="range" min="1" max="20" step="1" data-k="speed"></label>
     <label class="row"><span>Mein Sprechtempo</span><output></output><input type="range" min="80" max="220" step="5" data-k="wpm"><small>Wörter pro Minute. Daraus wird die Sprechzeit auf der Startseite berechnet. 130 ist ein ruhiges Vortragstempo.</small></label>
     <div class="row"><span>Lauftext an mein Sprechtempo anpassen</span><button type="button" class="mini" id="bFit">Anpassen</button><small>Stellt das Tempo so ein, dass der gewählte Text ungefähr in Deiner Sprechzeit durchläuft.</small></div>
     <label class="row"><span>Größe der Textfläche</span><output></output><input type="range" min="25" max="80" step="1" data-k="pp"></label>
@@ -240,6 +240,7 @@ var $=function(id){return document.getElementById(id)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var DEF={size:34,speed:8,pp:46,dim:55,dot:true,camPos:"short",dotOff:0,offs:{},flip:{},count:5,wpm:130,anchor:false,alTop:"center",alLeft:"left",alRight:"right",caps:"normal",bold:false,auto:true,facing:"user",quality:"1080",mirCam:true,mirTxt:false};
 var S=Object.assign({},DEF,store.get("dhid-tp-settings",{}));
+if(S.speed>20)S.speed=20;
 var SAMPLE="Willkommen bei Deinem Teleprompter.\n\nSchau beim Sprechen auf den roten Punkt, er zeigt Dir, wo die Kamera sitzt. Der Text läuft direkt daneben.\n\nTippe auf den Text, um ihn anzuhalten oder weiterlaufen zu lassen. Mit dem Finger kannst Du ihn vor- und zurückschieben.\n\nÜber Plus und Minus regelst Du das Tempo. Der große Knopf startet und beendet die Aufnahme.\n\nUnter „Text“ fügst Du Dein eigenes Skript ein.";
 var stage=$("stage"),cam=$("cam"),scroller=$("scroller"),txt=$("txt"),script=$("script");
 var stream=null,recorder=null,chunks=[],blob=null,blobUrl=null,fileName="",recStart=0,counting=null;
@@ -345,10 +346,10 @@ function showCount(){$("bCount").textContent=S.count?"Start in "+S.count+" s":"S
 $("bCount").onclick=function(){var L=[0,3,5,10,15,20,30],n=L[0];for(var i=0;i<L.length;i++)if(L[i]>S.count){n=L[i];break}S.count=n;save();var el=document.querySelector('[data-k="count"]');if(el)el.value=String(n);showCount()};
 $("bPlay").onclick=function(){setPlaying(!playing)};
 $("bTop").onclick=function(){pos=0;render();toast("Textanfang")};
-function nudge(d){S.speed=Math.max(1,Math.min(40,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed+" von 40 · Durchlauf "+ms2(txt.offsetHeight/pxps()),1500)}
+function nudge(d){S.speed=Math.max(1,Math.min(20,S.speed+d));save();var el=document.querySelector('[data-k="speed"]');el.value=S.speed;el.parentNode.querySelector("output").textContent=S.speed;toast("Tempo "+S.speed+" von 20 · Durchlauf "+ms2(txt.offsetHeight/pxps()),1500)}
 $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)};
 $("bSet").onclick=function(){$("settings").hidden=false};
-$("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(40,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 40",1500)};
+$("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(20,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 20",1500)};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updDur()});
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
