@@ -89,8 +89,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #tick{position:absolute;background:var(--terra);border-radius:3px;pointer-events:none}
 /* Kamera oben (oder unten) */
 #stage[data-edge=top] #prompt,#stage[data-edge=bottom] #prompt{left:0;right:0;top:0;height:calc(var(--pp) * 1dvh);background:linear-gradient(to bottom,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 72%,rgba(14,25,80,0) 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
-#stage[data-edge=top] #scroller,#stage[data-edge=bottom] #scroller{padding:calc(max(var(--st),14px) + 14px) calc(18px + var(--sr)) 40dvh calc(30px + var(--sl))}
-#stage[data-edge=top] #tick,#stage[data-edge=bottom] #tick{left:calc(10px + var(--sl));top:calc(max(var(--st),14px) + 14px + var(--fs) * .2);width:5px;height:calc(var(--fs) * .95)}
+#stage[data-edge=top] #scroller,#stage[data-edge=bottom] #scroller{padding:calc(max(var(--st),10px) + 38px) calc(18px + var(--sr)) 40dvh calc(30px + var(--sl))}
+#stage[data-edge=top] #tick,#stage[data-edge=bottom] #tick{left:calc(10px + var(--sl));top:calc(max(var(--st),10px) + 38px + var(--fs) * .2);width:5px;height:calc(var(--fs) * .95)}
 /* Kamera links / rechts */
 #stage[data-edge=left] #prompt,#stage[data-edge=right] #prompt{top:0;bottom:0;width:calc(var(--pp) * 1vw + 12vw)}
 #stage[data-edge=left] #prompt{left:0;background:linear-gradient(to right,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 80%,rgba(14,25,80,0) 100%)}
@@ -106,7 +106,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none;z-index:6}
 #dot i{width:15px;height:15px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 3px rgba(255,254,250,.9),0 0 14px 6px rgba(255,59,48,.75);animation:glow 1.8s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 3px rgba(255,254,250,.9),0 0 22px 10px rgba(255,59,48,.9)}}
-#stage[data-edge=top] #dot{top:calc(max(var(--st),14px) - 3px);left:calc(50% + var(--off))}
+#stage[data-edge=top] #dot{top:calc(max(var(--st),10px) + 14px);left:calc(50% + var(--off))}
 #stage[data-edge=bottom] #dot{top:calc(100% - max(var(--sb),10px) - 12px);left:calc(50% + var(--off))}
 #stage[data-edge=left] #dot{left:calc(max(var(--sl),10px) + 12px);top:calc(50% + var(--off))}
 #stage[data-edge=right] #dot{left:calc(100% - max(var(--sr),10px) - 12px);top:calc(50% + var(--off))}
