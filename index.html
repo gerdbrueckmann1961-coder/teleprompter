@@ -267,7 +267,7 @@ function words(){var t=script.value.trim();return t?t.split(/\s+/).length:0}
 function ms2(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function runH(){var hid=stage.hidden;if(hid){stage.style.visibility="hidden";stage.hidden=false;txt.textContent=script.value.trim()||SAMPLE;apply()}var h=txt.offsetHeight;if(hid){stage.hidden=true;stage.style.visibility=""}return h}
 function pxps(){return S.speed*3*(S.size/34)}
-function updDur(){var w=words();$("dur").textContent=w?w+" Wörter · Sprechzeit ca. "+ms2(w/(S.wpm||130)*60)+" · Lauftext bei Tempo "+S.speed+": "+ms2(runH()/pxps()):""}
+function updDur(){var w=words();$("dur").textContent=w?w+" Wörter · Sprechzeit ca. "+ms2(runH()/pxps())+" min. bei Tempo "+S.speed:""}
 script.addEventListener("input",function(){cur().text=script.value;saveLib();updDur()});
 $("title").addEventListener("input",function(){cur().title=$("title").value;saveLib();var o=$("lib").options[$("lib").selectedIndex];if(o)o.textContent=mk(cur())+pad(LIB.cur+1)+" · "+nm(cur());showNext()});
 $("lib").addEventListener("change",function(){LIB.cur=Number($("lib").value);saveLib();fillLib()});
