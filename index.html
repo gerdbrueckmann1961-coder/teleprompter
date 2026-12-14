@@ -113,7 +113,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #stage[data-edge=right] #dot{left:calc(100% - max(var(--sr),10px) - 12px);top:calc(50% + var(--off))}
 
 /* Leiste */
-#bar{position:absolute;left:0;right:0;bottom:0;padding:26px calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:linear-gradient(to top,rgba(14,25,80,.85),rgba(14,25,80,0));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5}
+#bar{position:absolute;left:0;right:0;bottom:var(--gap,0px);padding:26px calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:linear-gradient(to top,rgba(14,25,80,.85),rgba(14,25,80,0));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5}
 #stage[data-edge=left] #bar{left:calc(var(--pp) * 1vw + 12vw);background:none}
 #stage[data-edge=right] #bar{right:calc(var(--pp) * 1vw + 12vw);background:none}
 #hudrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -135,7 +135,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--gelb);color:var(--navy);padding:10px 18px;border-radius:14px;font-weight:500;font-size:16px;max-width:84vw;text-align:center;z-index:9;box-shadow:0 6px 24px rgba(14,25,80,.35)}
 
 /* Einstellungen + Ergebnis */
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow:auto;background:var(--creme);color:var(--navy);border-radius:24px 24px 0 0;padding:18px calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));z-index:10;box-shadow:0 -10px 40px rgba(14,25,80,.4);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.sheet{position:absolute;left:0;right:0;bottom:var(--gap,0px);max-height:82dvh;overflow:auto;background:var(--creme);color:var(--navy);border-radius:24px 24px 0 0;padding:18px calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));z-index:10;box-shadow:0 -10px 40px rgba(14,25,80,.4);touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .sheet h2{font-family:Kalam,cursive;font-size:26px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 .sheet h2 button{font-family:Outfit,sans-serif;font-size:15px;font-weight:600;background:var(--sage);padding:8px 16px;border-radius:999px}
 .row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(14,25,80,.1);font-size:16px}
@@ -242,7 +242,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <div class="col">
       <button class="btn pri" id="bShare">Sichern oder teilen</button>
       <button class="btn sec" id="bDown">Als Datei laden</button>
-      <button class="btn ghost" id="bDiscard">Verwerfen</button>
+      <div class="go"><button class="btn ghost" id="bDiscard">Verwerfen</button><button class="btn ghost" id="bHome">Zur Startseite</button></div>
     </div>
     <p>Im Teilen-Menü <b>Video sichern</b> wählen, dann liegt die Aufnahme in Fotos. Sie ist erst gesichert, wenn Du das gemacht hast.</p>
   </div>
@@ -306,6 +306,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <li>Als App ablegen: in Safari <b>Teilen</b>, dann <b>Zum Home-Bildschirm</b>. Safari und die App haben getrennte Textsammlungen.</li>
       <li>Neue Fassung laden: Seite neu laden oder die App ganz schließen &amp; wieder öffnen.</li>
     </ul>
+    <p id="diag" style="font-size:12px;line-height:1.4;opacity:.6;margin:22px 0 0"></p>
   </div>
 </div>
 
@@ -334,7 +335,7 @@ function stOf(it){return ST[it.st]?it.st:(it.done?"e":"o")}
 function mk(it){return ST[stOf(it)][0]+" "}
 function inF(it){return !LIB.f||LIB.f==="all"||stOf(it)===LIB.f}
 function showDone(){var b=$("bDone"),s=stOf(cur());b.className="donebtn s-"+s;b.textContent=ST[s][0]+" "+ST[s][1];var c={all:LIB.items.length,o:0,u:0,e:0};LIB.items.forEach(function(x){c[stOf(x)]++});Array.prototype.forEach.call(document.querySelectorAll("#flt button"),function(q){var k=q.dataset.f;q.classList.toggle("on",(LIB.f||"all")===k);q.textContent=(k==="all"?"Alle":ST[k][0]+" "+ST[k][1])+" "+c[k]})}
-function markRec(){if(stOf(cur())!=="e"){cur().st="e";saveLib();fillLib()}}
+function markRec(){saved=true;$("bDiscard").textContent="Weiter aufnehmen";$("bHome").textContent="Zur Startseite";if(stOf(cur())!=="e"){cur().st="e";saveLib();fillLib()}}
 function showNext(){var b=$("bNext");b.hidden=LIB.items.length<2;b.textContent=mk(cur())+pad(LIB.cur+1)+"/"+pad(LIB.items.length)+" · "+nm(cur())+" ›"}
 function fillLib(){var s=$("lib");s.innerHTML="";LIB.items.forEach(function(it,i){if(!inF(it)&&i!==LIB.cur)return;var o=document.createElement("option");o.value=i;o.textContent=mk(it)+pad(i+1)+" · "+nm(it);s.appendChild(o)});s.value=LIB.cur;$("title").value=cur().title;script.value=cur().text;updDur();$("bDel").textContent="Löschen";showNext();showDone()}
 function msg(m){var e=$("libMsg");e.textContent=m;clearTimeout(msg.t);msg.t=setTimeout(function(){e.textContent=""},6000)}
@@ -427,11 +428,15 @@ $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)}
 $("bSet").onclick=function(){$("settings").hidden=false};
 $("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(20,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 20",1500)};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updDur()});
-function fitStart(){var el=$("start");if(el.classList.contains("big")){el.style.minHeight="";return}var h=innerHeight;try{if(navigator.standalone){var p=innerWidth<innerHeight,full=p?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),top=(parseFloat(getComputedStyle(el.querySelector("header")).paddingTop)||0)-12;if(top>0&&full>h&&full-h<170)h=full}}catch(e){}el.style.minHeight=h+"px"}
+function probe(){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(d);var c=getComputedStyle(d),r={fix:Math.round(d.getBoundingClientRect().height),st:parseFloat(c.paddingTop)||0,sb:parseFloat(c.paddingBottom)||0};d.style.cssText="position:fixed;left:0;top:0;width:0;height:100dvh;visibility:hidden";r.dvh=Math.round(d.getBoundingClientRect().height);d.remove();return r}
+function gapPx(){try{if(navigator.standalone){var q=probe(),p=innerWidth<innerHeight,full=p?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),g=full-q.fix;if(q.st>0&&g>0&&g<170)return g}}catch(e){}return 0}
+function fitStage(){var g=gapPx();stage.style.bottom=g?(-g)+"px":"";stage.style.setProperty("--gap",g+"px")}
+function fitStart(){fitStage();var el=$("start");if(el.classList.contains("big")){el.style.minHeight="";return}var q=probe();el.style.minHeight=(q.fix+gapPx())+"px"}
+function diag(){var q=probe();return"Diagnose · Fenster "+innerWidth+"×"+innerHeight+" · Bildschirm "+screen.width+"×"+screen.height+" · fix "+q.fix+" · dvh "+q.dvh+" · oben "+q.st+" · unten "+q.sb+" · App "+(navigator.standalone?"ja":"nein")+" · Lücke "+gapPx()+" · Fassung 14.12. 03:50"}
 addEventListener("resize",fitStart);addEventListener("orientationchange",function(){setTimeout(fitStart,300)});addEventListener("pageshow",fitStart);fitStart();setTimeout(fitStart,400);
 function reloadApp(){location.replace(location.pathname+"?v="+Date.now())}
 $("bReload").onclick=reloadApp;$("bReload2").onclick=reloadApp;
-function openHelp(){$("settings").hidden=true;$("help").hidden=false;$("help").scrollTop=0}
+function openHelp(){$("settings").hidden=true;$("help").hidden=false;$("help").scrollTop=0;$("diag").textContent=diag()}
 $("bHelp").onclick=openHelp;$("bHelp2").onclick=openHelp;$("helpClose").onclick=function(){$("help").hidden=true};
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
@@ -491,7 +496,7 @@ function onStop(){
   fileName="DHID-Aufnahme_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+"."+ext;
   if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(blob);
   $("playback").src=blobUrl;$("doneInfo").textContent=fileName+" · "+(blob.size/1048576).toFixed(1)+" MB · "+$("time").textContent+" Min.";
-  $("bDiscard").textContent="Verwerfen";$("done").hidden=false;
+  saved=false;$("bDiscard").textContent="Verwerfen";$("bHome").textContent="Zur Startseite";$("done").hidden=false;
 }
 $("recBtn").onclick=function(){
   if(recorder&&recorder.state!=="inactive"){stopRec();return}
@@ -508,10 +513,10 @@ $("bShare").onclick=function(){
   var f;try{f=new File([blob],fileName,{type:blob.type})}catch(e){download();return}
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(markRec,function(e){if(e&&e.name!=="AbortError")download()})}else download();
 };
-$("bDiscard").onclick=function(){
-  if(this.textContent==="Verwerfen"){this.textContent="Wirklich verwerfen? Nochmal tippen";return}
-  $("playback").removeAttribute("src");$("playback").load();if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=null;blob=null;$("done").hidden=true;$("time").textContent="00:00";
-};
+var saved=false;
+function closeDone(){$("playback").removeAttribute("src");$("playback").load();if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=null;blob=null;$("done").hidden=true;$("time").textContent="00:00"}
+$("bDiscard").onclick=function(){if(!saved&&this.textContent==="Verwerfen"){this.textContent="Wirklich verwerfen?";return}closeDone()};
+$("bHome").onclick=function(){if(!saved&&this.textContent==="Zur Startseite"){this.textContent="Ungesichert verlassen?";return}closeDone();$("bText").click()};
 
 addEventListener("resize",apply);addEventListener("orientationchange",function(){setTimeout(apply,250)});
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",apply);
