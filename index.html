@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Teleprompter">
 <meta name="theme-color" content="#0E1950">
 <meta name="robots" content="noindex">
@@ -30,10 +30,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .logo{width:58px;height:58px;flex:none}
 #start h1{font-family:Kalam,cursive;font-weight:700;font-size:22px;line-height:1.1;margin:0}
 #start header p{margin:2px 0 0;color:var(--sage);font-weight:300;font-size:13.5px;letter-spacing:.02em}
-#start main{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px calc(20px + var(--sr)) calc(24px + var(--sb)) calc(20px + var(--sl));max-width:760px;width:100%;margin:0 auto}
+#start main{flex:1;display:flex;flex-direction:column;gap:14px;padding:14px calc(20px + var(--sr)) calc(12px + var(--sb)) calc(20px + var(--sl));max-width:760px;width:100%;margin:0 auto}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px}
 .lbl small{font-weight:400;opacity:.7}
-#script{flex:1;min-height:24dvh;width:100%;resize:none;border:2px solid var(--sage);border-radius:18px;background:#fff;padding:16px;font-size:17px;line-height:1.5;outline:none}
+#script{flex:1;min-height:18dvh;width:100%;resize:none;border:2px solid var(--sage);border-radius:18px;background:#fff;padding:16px;font-size:17px;line-height:1.5;outline:none}
 #script:focus{border-color:var(--terra)}
 .fld{width:100%;border:2px solid var(--sage);border-radius:14px;background:#fff;padding:11px 14px;font-size:17px;outline:none}
 .fld:focus{border-color:var(--terra)}
@@ -49,7 +49,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .flt button.on{background:var(--navy);border-color:var(--navy);color:var(--creme)}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools button{flex:1 1 auto;padding:10px 12px;border-radius:999px;background:var(--sage);font-weight:600;font-size:15px}
-#libMsg:empty{display:none}
+#libMsg:empty,#startMsg:empty{display:none}
 #bNext{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn{display:block;width:100%;padding:16px 20px;border-radius:999px;font-weight:600;font-size:18px;text-align:center}
 .btn.pri{background:var(--terra);color:var(--creme)}
@@ -90,8 +90,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #tick{position:absolute;background:var(--terra);border-radius:3px;pointer-events:none}
 /* Kamera oben (oder unten) */
 #stage[data-edge=top] #prompt,#stage[data-edge=bottom] #prompt{left:0;right:0;top:0;height:calc(var(--pp) * 1dvh);background:linear-gradient(to bottom,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 72%,rgba(14,25,80,0) 100%);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
-#stage[data-edge=top] #scroller,#stage[data-edge=bottom] #scroller{padding:calc(max(var(--st),10px) + 52px) calc(18px + var(--sr)) 40dvh calc(30px + var(--sl))}
-#stage[data-edge=top] #tick,#stage[data-edge=bottom] #tick{left:calc(10px + var(--sl));top:calc(max(var(--st),10px) + 52px + var(--fs) * .2);width:5px;height:calc(var(--fs) * .95)}
+#stage[data-edge=top] #scroller,#stage[data-edge=bottom] #scroller{padding:max(calc(var(--st) + 52px),40px) calc(18px + var(--sr)) 40dvh calc(30px + var(--sl))}
+#stage[data-edge=top] #tick,#stage[data-edge=bottom] #tick{left:calc(10px + var(--sl));top:calc(max(var(--st) + 52px,40px) + var(--fs) * .2);width:5px;height:calc(var(--fs) * .95)}
 /* Kamera links / rechts */
 #stage[data-edge=left] #prompt,#stage[data-edge=right] #prompt{top:0;bottom:0;width:calc(var(--pp) * 1vw + 12vw)}
 #stage[data-edge=left] #prompt{left:0;background:linear-gradient(to right,rgba(14,25,80,var(--dim)) 0,rgba(14,25,80,var(--dim)) 80%,rgba(14,25,80,0) 100%)}
@@ -107,7 +107,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none;z-index:6}
 #dot i{width:15px;height:15px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 3px rgba(255,254,250,.9),0 0 14px 6px rgba(255,59,48,.75);animation:glow 1.8s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 3px rgba(255,254,250,.9),0 0 22px 10px rgba(255,59,48,.9)}}
-#stage[data-edge=top] #dot{top:calc(max(var(--st),10px) + 30px);left:calc(50% + var(--off))}
+#stage[data-edge=top] #dot{top:max(calc(var(--st) + 30px),16px);left:calc(50% + var(--off))}
 #stage[data-edge=bottom] #dot{top:calc(100% - max(var(--sb),10px) - 12px);left:calc(50% + var(--off))}
 #stage[data-edge=left] #dot{left:calc(max(var(--sl),10px) + 12px);top:calc(50% + var(--off))}
 #stage[data-edge=right] #dot{left:calc(100% - max(var(--sr),10px) - 12px);top:calc(50% + var(--off))}
@@ -180,7 +180,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <input type="file" id="file" accept=".txt,.md,text/plain" multiple hidden>
     <p class="hint" id="libMsg" role="status"></p>
     <div class="go"><button class="btn pri" id="goCam">Kamera starten</button><button class="btn ghost" id="goText">Nur Text ablesen</button></div>
-    <p class="hint" id="startMsg">Beim ersten Start fragt das iPhone nach Kamera und Mikrofon. Als App ablegen: in Safari auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.</p>
+    <p class="hint" id="startMsg"></p>
     <button type="button" class="linkbtn" id="bReload">↻ App neu laden</button>
   </main>
 </div>
