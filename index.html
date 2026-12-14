@@ -147,6 +147,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #done video{width:100%;max-height:38dvh;border-radius:16px;background:var(--navy)}
 #done .col{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 #done p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
+.helpbtn{margin-left:auto;flex:none;border:2px solid var(--sage);color:var(--creme);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600}
+#help{position:fixed;inset:0;z-index:30;background:var(--creme);color:var(--navy);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 8px) calc(20px + var(--sr)) calc(var(--sb) + 28px) calc(20px + var(--sl))}
+#help .hin{max-width:680px;margin:0 auto}
+#help h2{font-family:Kalam,cursive;font-size:28px;margin:0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--creme);padding:8px 0}
+#help h2 button{font-family:Outfit,sans-serif;font-size:15px;font-weight:600;background:var(--terra);color:var(--creme);padding:8px 16px;border-radius:999px}
+#help h3{font-size:17px;font-weight:600;margin:20px 0 6px;color:var(--terra)}
+#help ul{margin:0;padding-left:20px}
+#help li{font-size:16px;line-height:1.5;margin:5px 0}
+#help code{background:var(--gelb);padding:1px 6px;border-radius:6px;font-family:inherit;font-weight:600;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -157,6 +166,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <img class="logo" src="icon.png" alt="Logo Das Haus in Dir">
     <div><h1>Teleprompter</h1>
     <p>Das Haus in Dir · ablesen &amp; filmen</p></div>
+    <button type="button" class="helpbtn" id="bHelp">Anleitung</button>
   </header>
   <main>
     <div class="lbl"><label for="lib">Texte auswählen &amp; bearbeiten</label><small id="dur"></small></div>
@@ -218,6 +228,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <label class="row"><span>Videoqualität</span><select data-k="quality"><option value="720">HD (720p)</option><option value="1080">Full HD (1080p)</option><option value="2160">4K, falls das Gerät es zulässt</option></select><small id="qInfo"></small></label>
     <label class="row"><span>Vorschau spiegeln</span><input type="checkbox" data-k="mirCam"><small>Betrifft nur die Anzeige. Das gespeicherte Video ist nicht gespiegelt.</small></label>
     <label class="row"><span>Text spiegeln</span><input type="checkbox" data-k="mirTxt"><small>Für Teleprompter mit Spiegelglas.</small></label>
+    <div class="row"><span>Bedienungsanleitung</span><button type="button" class="mini" id="bHelp2">Öffnen</button></div>
   </div>
 
   <div class="sheet" id="done" hidden>
@@ -230,6 +241,67 @@ button{cursor:pointer;border:0;background:none;padding:0}
       <button class="btn ghost" id="bDiscard">Verwerfen</button>
     </div>
     <p>Im Teilen-Menü <b>Video sichern</b> wählen, dann liegt die Aufnahme in Fotos. Sie ist erst gesichert, wenn Du das gemacht hast.</p>
+  </div>
+</div>
+
+<div id="help" hidden>
+  <div class="hin">
+    <h2>Anleitung <button type="button" id="helpClose">Schließen</button></h2>
+
+    <h3>1 · Texte vorbereiten</h3>
+    <ul>
+      <li>Oben wählst Du im Auswahlmenü einen Text. Darunter stehen sein Titel und der Text, beides kannst Du direkt ändern. Alles wird von selbst gespeichert.</li>
+      <li><b>Neuer Text</b> legt einen leeren Text an, <b>Löschen</b> entfernt den gewählten nach einer Rückfrage.</li>
+      <li><b>Textfeld vergrößern</b> zeigt nur noch das Textfeld, praktisch zum Diktieren &amp; Bearbeiten.</li>
+      <li><b>Viele Texte auf einmal:</b> Schreib alle Texte in eine Notiz und beginne jeden mit einer Zeile wie <code># Begrüßung</code>. Füge die Notiz ins Textfeld ein und tippe auf <b>Aufteilen</b>. Jede Raute-Zeile wird zum Titel eines eigenen Textes.</li>
+      <li><b>Importieren</b> liest Textdateien (.txt) aus der Dateien-App ein, auch mehrere.</li>
+    </ul>
+
+    <h3>2 · Ampel &amp; Filter</h3>
+    <ul>
+      <li>🔴 offen · 🟡 ändern · 🟢 fertig. Die Taste rechts neben dem Auswahlmenü schaltet den Status weiter.</li>
+      <li>Die Zeile darunter filtert die Liste und zeigt, wie viele Texte es je Status gibt.</li>
+      <li>Nach dem Sichern einer Aufnahme wird der Text von selbst auf „fertig“ gesetzt.</li>
+    </ul>
+
+    <h3>3 · Aufnehmen</h3>
+    <ul>
+      <li><b>Kamera starten</b> öffnet das Aufnahmebild. Beim ersten Mal Kamera &amp; Mikrofon erlauben.</li>
+      <li>Der große Knopf startet und beendet die Aufnahme. Über <b>Start in … s</b> stellst Du die Vorlaufzeit ein.</li>
+      <li>Danach <b>Sichern oder teilen</b> und im Menü <b>Video sichern</b> wählen. Erst dann liegt das Video in Fotos.</li>
+    </ul>
+
+    <h3>4 · Im Aufnahmebild</h3>
+    <ul>
+      <li>Text antippen: anhalten oder weiterlaufen lassen. Mit dem Finger schieben: vor &amp; zurück.</li>
+      <li><b>+</b> und <b>−</b> ändern das Lese-Tempo (1 bis 20), auch während der Aufnahme. Der Pfeil im Kreis springt zum Textanfang.</li>
+      <li>Das Feld mit Nummer &amp; Titel, etwa „03/10 ›“, wechselt zum nächsten Text.</li>
+      <li><b>Text</b> führt zurück zur Startseite, das Regler-Symbol öffnet die Einstellungen.</li>
+    </ul>
+
+    <h3>5 · Blick in die Kamera</h3>
+    <ul>
+      <li>Der rote Punkt zeigt, wo die Kamera sitzt. Schau beim Sprechen dorthin. Merksatz: Die Kamera liegt immer gegenüber vom Ladeanschluss.</li>
+      <li>Bewährt: Hochformat oder nach rechts gekippt. „Rechts ist richtig.“</li>
+      <li>Punkt mit dem Finger verschieben, bis er an der Linse sitzt. Ein Doppeltipp setzt Punkt &amp; Text auf die andere Seite.</li>
+      <li>Mit <b>Text am roten Punkt ausrichten</b> (Einstellungen) folgt der Text dem Punkt.</li>
+      <li>Je weiter das Gerät entfernt ist, desto weniger sieht man das Ablesen.</li>
+    </ul>
+
+    <h3>6 · Einstellungen in Kürze</h3>
+    <ul>
+      <li><b>Schrift:</b> Größe, Großbuchstaben oder Kapitälchen, fett.</li>
+      <li><b>Ausrichtung:</b> links, zentriert oder rechts, getrennt für Hochformat, Kamera links &amp; Kamera rechts.</li>
+      <li><b>Mein Sprechtempo &amp; Anpassen:</b> stellt das Lese-Tempo so ein, dass der Text zu Deinem Sprechen passt.</li>
+      <li><b>Kamera &amp; Qualität:</b> Front- oder Rückkamera, HD bis 4K.</li>
+    </ul>
+
+    <h3>7 · Gut zu wissen</h3>
+    <ul>
+      <li>Texte &amp; Einstellungen liegen nur auf diesem Gerät. Behalte die Originale in Notizen.</li>
+      <li>Als App ablegen: in Safari <b>Teilen</b>, dann <b>Zum Home-Bildschirm</b>. Safari und die App haben getrennte Textsammlungen.</li>
+      <li>Neue Fassung laden: Seite neu laden oder die App ganz schließen &amp; wieder öffnen.</li>
+    </ul>
   </div>
 </div>
 
@@ -351,6 +423,8 @@ $("bSlow").onclick=function(){nudge(-1)};$("bFast").onclick=function(){nudge(1)}
 $("bSet").onclick=function(){$("settings").hidden=false};
 $("bFit").onclick=function(){var w=words();if(!w)return;var t=w/(S.wpm||130)*60,v=Math.max(1,Math.min(20,Math.round(runH()/t/(3*(S.size/34)))));S.speed=v;save();var el=document.querySelector('[data-k="speed"]');el.value=v;el.parentNode.querySelector("output").textContent=v;updDur();$("settings").hidden=true;toast("Tempo "+v+" von 20",1500)};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updDur()});
+function openHelp(){$("settings").hidden=true;$("help").hidden=false;$("help").scrollTop=0}
+$("bHelp").onclick=openHelp;$("bHelp2").onclick=openHelp;$("helpClose").onclick=function(){$("help").hidden=true};
 $("bFlip").onclick=function(){$("settings").hidden=true;flipSide()};
 $("setClose").onclick=function(){$("settings").hidden=true};
 $("bText").onclick=function(){setPlaying(false);stage.hidden=true;$("start").hidden=false;updDur();$("goCam").textContent=stream?"Zurück zur Aufnahme":"Kamera starten"};
